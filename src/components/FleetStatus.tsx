@@ -29,10 +29,12 @@ export function FleetStatus({ title, board, revealAfloat }: FleetStatusProps) {
                   <>
                     <span aria-hidden="true">{'\u2620 '}</span>Sunk
                   </>
-                ) : revealAfloat ? (
+                ) : !revealAfloat ? (
+                  'Unknown'
+                ) : ship ? (
                   `${spec.length - hits}/${spec.length} afloat`
                 ) : (
-                  'Unknown'
+                  'Not placed'
                 )}
               </span>
             </li>

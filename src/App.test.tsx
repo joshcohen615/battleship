@@ -78,6 +78,19 @@ describe('App', () => {
     expect(own.querySelectorAll('.cell--miss, .cell--hit, .cell--sunk')).toHaveLength(1);
   });
 
+  it('reports ships as not placed until they are on the board', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const fleet = screen.getByRole('region', { name: 'Your fleet' });
+
+    expect(within(fleet).getAllByText('Not placed')).toHaveLength(5);
+
+    await user.click(within(grids().own).getByRole('gridcell', { name: /^A1,/ }));
+
+    expect(within(fleet).getAllByText('Not placed')).toHaveLength(4);
+    expect(within(fleet).getByText('5/5 afloat')).toBeInTheDocument();
+  });
+
   it('restarts back to placement', async () => {
     const user = userEvent.setup();
     render(<App />);
