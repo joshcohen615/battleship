@@ -2,9 +2,10 @@
 
 This is a running record of the real problems hit while building and testing
 Battleship vs AI. Nothing here is invented, and each entry is written for a
-reader who does not code. Two of the bugs (1 and 2) can be checked by anyone in
-the browser; the rest were problems with the build and test tooling that a
-player would never see, but they stopped the project from being verified.
+reader who does not code. Four of the bugs (1, 2, 8 and 9) can be checked by
+anyone in the browser; the rest were problems with the build, test and
+deployment tooling that a player would never see, but they stopped the project
+from being verified or published.
 
 ---
 
@@ -71,6 +72,8 @@ when the player clicks during the AI's turn".
 
 **You can reproduce it:** Fire at any enemy square and immediately click a
 second square. Before the fix nothing happened; now the status line explains it.
+This fix was only half of the story — see bug 8, where hand-testing the live site
+showed the message still never reached the screen.
 
 ---
 
@@ -164,7 +167,7 @@ crashed.
 Actions workflows read that file so CI always uses the same version. The README
 also documents it under local setup.
 
-**How it was tested:** With Node 22.12.0 the full suite passes (61 tests); the
+**How it was tested:** With Node 22.12.0 the full suite passes (63 tests); the
 GitHub Actions "CI" run for this branch passes lint, typecheck, tests and build
 using the version from `.nvmrc`.
 
@@ -198,3 +201,75 @@ browser console is checked for errors.
 **Status:** fixed. The repository owner set Settings → Pages → Source to
 **GitHub Actions**, the deployment ran, and the game is live at
 https://joshcohen615.github.io/battleship/ — including after a hard refresh.
+
+---
+
+## Bug 8 — The "Hold fire" message from bug 2 never actually appeared on screen
+
+**What you would see:** Fire at a square, then immediately click a second square
+while the AI is thinking. The second click was correctly ignored, but the status
+line still read "AI's turn — you missed at A5. The AI is taking aim." The
+explanation added in bug 2 was never shown, so from the player's side the click
+still looked lost.
+
+**What should happen:** The status line should say "Hold fire — the AI is still
+taking its turn."
+
+**Why it happened:** Bug 2 was fixed in the game rules, and an automated test
+proved the rules produced the message. But the screen never asked for it: while
+it was the AI's turn the enemy board was switched off, so clicking a square did
+not reach the rules at all. The fix was correct and unreachable at the same
+time — which is exactly why the game had to be tested by hand as well as by
+automated tests.
+
+**What was changed:** The enemy board now passes clicks through to the game
+rules for as long as a game is in progress, instead of only during the player's
+turn. The rules still refuse the shot; they simply now get the chance to say so.
+The board is still shown and announced as not-your-turn, so nothing about the
+visual or screen-reader cues changed.
+
+**How it was tested:** A new automated test plays a shot and then clicks a
+second square during the AI's pause, and checks both that the message appears
+and that the second square was not fired at. The test was confirmed to fail
+against the old code and pass against the new code, then re-checked by hand on
+the live site.
+
+**Where:** test: `src/App.test.tsx` → "answers a shot clicked during the AI turn
+instead of staying silent".
+
+**You can reproduce it:** Fire at any enemy square and immediately click a
+second one. You should now read "Hold fire — the AI is still taking its turn."
+
+---
+
+## Bug 9 — A rejected placement outline stayed on the board after restarting
+
+**What you would see:** While placing ships, holding the cursor over a spot that
+does not fit shows a red outline with an ✕. If you then restarted the game (or
+pressed "Play again" after a result), the fresh, empty board still showed that
+red ✕ in the old spot. It disappeared as soon as you moved onto any other
+square, but until then a brand-new board looked like it was already rejecting a
+placement.
+
+**What should happen:** Restarting should clear the board completely, including
+the placement outline.
+
+**Why it happened:** The outline is drawn wherever the game thinks your cursor
+is. That "where the cursor is" note is normally cleared when you move away, but
+restarting does not move the cursor and does not produce a new cursor event, so
+the game kept the old position and drew the outline against the new empty board.
+
+**What was changed:** Restarting now clears the remembered cursor position at
+the same time as it resets the game, so no outline can survive a restart.
+
+**How it was tested:** A new automated test puts the cursor on an invalid spot,
+confirms the rejected outline is drawn, restarts the game, and confirms the
+outline is gone. It was confirmed to fail against the old code and pass against
+the new code, then re-checked by hand on the live site.
+
+**Where:** test: `src/App.test.tsx` → "drops the placement preview when the game
+restarts".
+
+**You can reproduce it:** Hover the Carrier over a square near the bottom-right
+edge until the red ✕ appears, then press "Restart game". The new board should be
+completely clear.

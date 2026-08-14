@@ -80,7 +80,7 @@ npm run preview  # serve the production build
 
 ## Tests
 
-`npm test` runs 61 tests across five files:
+`npm test` runs 63 tests across five files:
 
 | File                             | Covers                                                                                                        |
 | -------------------------------- | ------------------------------------------------------------------------------------------------------------- |

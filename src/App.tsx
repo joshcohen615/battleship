@@ -22,7 +22,15 @@ export default function App() {
   const [hover, setHover] = useState<Coord | null>(null);
 
   const placing = state.phase === 'placement';
-  const playerTurn = state.phase === 'playing' && state.turn === 'human';
+  const playing = state.phase === 'playing';
+  const playerTurn = playing && state.turn === 'human';
+
+  // A restart leaves the pointer where it was without firing a new hover event,
+  // so drop the preview explicitly instead of stranding it on the fresh board.
+  const restart = useCallback(() => {
+    setHover(null);
+    dispatch({ type: 'restart' });
+  }, [dispatch]);
 
   // Rotate with the R key while placing, mirroring the Rotate button.
   useEffect(() => {
@@ -105,7 +113,7 @@ export default function App() {
             <button
               type="button"
               className="btn"
-              onClick={() => dispatch({ type: 'restart' })}
+              onClick={restart}
             >
               Restart game
             </button>
@@ -133,7 +141,7 @@ export default function App() {
           <button
             type="button"
             className="btn btn--primary"
-            onClick={() => dispatch({ type: 'restart' })}
+            onClick={restart}
           >
             Play again
           </button>
@@ -167,7 +175,7 @@ export default function App() {
             view={renderBoard(state.ai, false)}
             interactive={playerTurn}
             cellLabel={enemyLabel}
-            onActivate={(coord) => playerTurn && dispatch({ type: 'player-fire', coord })}
+            onActivate={(coord) => playing && dispatch({ type: 'player-fire', coord })}
           />
           <FleetStatus title="Enemy fleet" board={state.ai} revealAfloat={false} />
         </section>
