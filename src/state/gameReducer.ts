@@ -201,7 +201,10 @@ export function gameReducer(state: GameState, action: GameAction): GameState {
     }
 
     case 'player-fire': {
-      if (state.phase !== 'playing' || state.turn !== 'human') return state;
+      if (state.phase !== 'playing') return state;
+      if (state.turn !== 'human') {
+        return { ...state, announcement: 'Hold fire — the AI is still taking its turn.' };
+      }
       if (!canAttack(state.ai, action.coord)) {
         return {
           ...state,

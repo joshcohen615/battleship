@@ -97,14 +97,19 @@ describe('turn taking', () => {
     expect(Object.keys(afterAi.human.shots)).toHaveLength(1);
   });
 
-  it('ignores a player shot while it is the AI\u2019s turn', () => {
+  it('explains, and fires nothing, when the player clicks during the AI\u2019s turn', () => {
     const afterPlayer = run(readyToPlay(), {
       type: 'player-fire',
       coord: { row: 0, col: 0 },
     });
-    expect(
-      gameReducer(afterPlayer, { type: 'player-fire', coord: { row: 5, col: 5 } }),
-    ).toBe(afterPlayer);
+    const clickedTooSoon = gameReducer(afterPlayer, {
+      type: 'player-fire',
+      coord: { row: 5, col: 5 },
+    });
+    expect(clickedTooSoon.turn).toBe('ai');
+    expect(clickedTooSoon.log).toEqual(afterPlayer.log);
+    expect(clickedTooSoon.ai.shots).toEqual(afterPlayer.ai.shots);
+    expect(clickedTooSoon.announcement).toMatch(/Hold fire/);
   });
 
   it('ignores an AI shot while it is the player\u2019s turn', () => {
