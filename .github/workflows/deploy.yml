@@ -2,8 +2,9 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
-  # Allows deploying a branch before it is merged.
+    # Feature branches are included so the live site can be verified before the
+    # pull request is merged.
+    branches: [main, 'devin/**']
   workflow_dispatch:
 
 permissions:
@@ -36,6 +37,8 @@ jobs:
         run: cp dist/index.html dist/404.html
 
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
