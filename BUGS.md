@@ -195,5 +195,6 @@ repository owner.
 and the published URL is loaded in a browser, including a hard refresh, and the
 browser console is checked for errors.
 
-**Status:** waiting on the repository owner to enable Pages; the workflow itself
-is in place and its build step (tests + production build) already passes.
+**Status:** fixed. The repository owner set Settings → Pages → Source to
+**GitHub Actions**, the deployment ran, and the game is live at
+https://joshcohen615.github.io/battleship/ — including after a hard refresh.
